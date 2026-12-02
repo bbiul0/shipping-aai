@@ -1,0 +1,54 @@
+﻿kolom,dtype,missing,missing_pct,n_unik,keputusan,alasan
+Type,str,0,0.0,4,DIPAKAI (kandidat),Diketahui saat order
+Days for shipping (real),int64,0,0.0,7,TARGET,Variabel yang diprediksi (0-6 hari)
+Days for shipment (scheduled),int64,0,0.0,4,DIBUANG dari fitur,Redundan: fungsi 1-ke-1 dari Shipping Mode (0/1/2/4). Disimpan hanya untuk pembanding di API
+Benefit per order,float64,0,0.0,21998,DIBUANG,Metrik finansial/profit; duplikat kolom lain atau tak berkaitan dengan logistik (uji sinyal: lemah)
+Sales per customer,float64,0,0.0,2927,DIBUANG,Metrik finansial/profit; duplikat kolom lain atau tak berkaitan dengan logistik (uji sinyal: lemah)
+Delivery Status,str,0,0.0,4,DIBUANG,"LEAKAGE: status hasil pengiriman, baru diketahui setelah barang tiba"
+Late_delivery_risk,int64,0,0.0,2,DIBUANG,"LEAKAGE: = (real > scheduled), diturunkan langsung dari target"
+Category Id,int64,0,0.0,51,DIBUANG,ID / duplikat ID; tidak generalisasi (kategori sudah diwakili kolom nama)
+Category Name,str,0,0.0,50,DIPAKAI (kandidat),Diketahui saat order (item pertama per pesanan; plus Unique Category Count)
+Customer City,str,0,0.0,563,DIBUANG,Lokasi customer sangat granular/high-cardinality; Customer State dipakai sebagai gantinya
+Customer Country,str,0,0.0,2,DIBUANG,Hanya 2 nilai (EE.UU./Puerto Rico); sudah tersirat di Customer State (PR)
+Customer Email,str,0,0.0,1,DIBUANG,"PII, nilai termask & konstan ('XXXXXXXXX'); identik satu sama lain"
+Customer Fname,str,0,0.0,782,DIBUANG,"PII (nama/alamat), kardinalitas tinggi, tidak punya makna prediktif"
+Customer Id,int64,0,0.0,20652,DIBUANG,ID / duplikat ID; tidak generalisasi (kategori sudah diwakili kolom nama)
+Customer Lname,str,8,0.0,1109,DIBUANG,"PII (nama/alamat), kardinalitas tinggi, tidak punya makna prediktif"
+Customer Password,str,0,0.0,1,DIBUANG,"PII, nilai termask & konstan ('XXXXXXXXX'); identik satu sama lain"
+Customer Segment,str,0,0.0,3,DIPAKAI (kandidat),Diketahui saat order
+Customer State,str,0,0.0,46,DIPAKAI (berisiko),"Lokasi customer, bukan tujuan kirim (proposal: berisiko). Disimpan di parquet, tidak dipakai di fitur default"
+Customer Street,str,0,0.0,7458,DIBUANG,"PII (nama/alamat), kardinalitas tinggi, tidak punya makna prediktif"
+Customer Zipcode,float64,3,0.0,995,DIBUANG,Lokasi customer sangat granular/high-cardinality; Customer State dipakai sebagai gantinya
+Department Id,int64,0,0.0,11,DIBUANG,ID / duplikat ID; tidak generalisasi (kategori sudah diwakili kolom nama)
+Department Name,str,0,0.0,11,DIPAKAI (kandidat),Diketahui saat order
+Latitude,float64,0,0.0,11250,DIBUANG,Lokasi customer sangat granular/high-cardinality; Customer State dipakai sebagai gantinya
+Longitude,float64,0,0.0,4487,DIBUANG,Lokasi customer sangat granular/high-cardinality; Customer State dipakai sebagai gantinya
+Market,str,0,0.0,5,DIPAKAI (kandidat),Diketahui saat order
+Order City,str,0,0.0,3597,DIBUANG,High-cardinality (3.597 / 1.089 nilai); Order Region & Order Country sudah mewakili
+Order Country,str,0,0.0,164,DIPAKAI (kandidat),Diketahui saat order (164 nilai: pertimbangkan grouping jarang)
+Order Customer Id,int64,0,0.0,20652,DIBUANG,ID / duplikat ID; tidak generalisasi (kategori sudah diwakili kolom nama)
+order date (DateOrders),str,0,0.0,65752,DIPAKAI (turunan),"Diparse -> jam, hari dalam minggu, bulan, is_weekend; dasar split waktu"
+Order Id,int64,0,0.0,65752,KUNCI,Kunci agregasi item -> pesanan; juga unit pemisah split train/test
+Order Item Cardprod Id,int64,0,0.0,118,DIBUANG,ID / duplikat ID; tidak generalisasi (kategori sudah diwakili kolom nama)
+Order Item Discount,float64,0,0.0,1017,DIPAKAI (agregat),Dijumlah per pesanan -> Total Order Discount (kandidat di proposal)
+Order Item Discount Rate,float64,0,0.0,18,DIPAKAI (agregat),Dirata-rata per pesanan -> Avg Discount Rate (kandidat di proposal)
+Order Item Id,int64,0,0.0,180519,DIBUANG,ID / duplikat ID; tidak generalisasi (kategori sudah diwakili kolom nama)
+Order Item Product Price,float64,0,0.0,75,DIBUANG,Metrik finansial/profit; duplikat kolom lain atau tak berkaitan dengan logistik (uji sinyal: lemah)
+Order Item Profit Ratio,float64,0,0.0,162,DIBUANG,Metrik finansial/profit; duplikat kolom lain atau tak berkaitan dengan logistik (uji sinyal: lemah)
+Order Item Quantity,int64,0,0.0,5,DIPAKAI (agregat),Dijumlah per pesanan -> Total Order Quantity; hitung baris -> Total Order Items
+Sales,float64,0,0.0,193,DIPAKAI (agregat),Dijumlah per pesanan -> Total Order Value
+Order Item Total,float64,0,0.0,2927,DIBUANG,Metrik finansial/profit; duplikat kolom lain atau tak berkaitan dengan logistik (uji sinyal: lemah)
+Order Profit Per Order,float64,0,0.0,21998,DIBUANG,Metrik finansial/profit; duplikat kolom lain atau tak berkaitan dengan logistik (uji sinyal: lemah)
+Order Region,str,0,0.0,23,DIPAKAI (kandidat),Diketahui saat order
+Order State,str,0,0.0,1089,DIBUANG,High-cardinality (3.597 / 1.089 nilai); Order Region & Order Country sudah mewakili
+Order Status,str,0,0.0,9,DIBUANG,LEAKAGE: status berkembang setelah order (COMPLETE/CLOSED/CANCELED dst.)
+Order Zipcode,float64,155679,86.24,609,DIBUANG,Missing 86%
+Product Card Id,int64,0,0.0,118,DIBUANG,ID / duplikat ID; tidak generalisasi (kategori sudah diwakili kolom nama)
+Product Category Id,int64,0,0.0,51,DIBUANG,ID / duplikat ID; tidak generalisasi (kategori sudah diwakili kolom nama)
+Product Description,float64,180519,100.0,0,DIBUANG,Konstan (Product Status = 0) / seluruhnya kosong (Product Description)
+Product Image,str,0,0.0,118,DIBUANG,"Atribut level produk (118 nilai), URL/nama; kategori sudah mewakili"
+Product Name,str,0,0.0,118,DIBUANG,"Atribut level produk (118 nilai), URL/nama; kategori sudah mewakili"
+Product Price,float64,0,0.0,75,DIBUANG,Metrik finansial/profit; duplikat kolom lain atau tak berkaitan dengan logistik (uji sinyal: lemah)
+Product Status,int64,0,0.0,1,DIBUANG,Konstan (Product Status = 0) / seluruhnya kosong (Product Description)
+shipping date (DateOrders),str,0,0.0,63701,DIBUANG,LEAKAGE: target = selisih hari (shipping date - order date)
+Shipping Mode,str,0,0.0,4,DIPAKAI,Sinyal terkuat; menentukan hampir seluruh variasi target

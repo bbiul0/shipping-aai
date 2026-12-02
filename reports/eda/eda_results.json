@@ -1,0 +1,406 @@
+{
+  "shape": [
+    180519,
+    55
+  ],
+  "n_orders": 65752,
+  "n_dup_rows": 0,
+  "date_min": "2015-01-01 00:00:00",
+  "date_max": "2018-01-31 23:38:00",
+  "items_per_order": {
+    "count": 65752.0,
+    "mean": 2.745,
+    "std": 1.478,
+    "min": 1.0,
+    "25%": 1.0,
+    "50%": 3.0,
+    "75%": 4.0,
+    "max": 5.0
+  },
+  "orders_multi_target": 0,
+  "orders_multi_mode": 0,
+  "orders_multi_orderdate": 0,
+  "orders_multi_region": 0,
+  "orders_multi_category": 44563,
+  "target_equals_calendar_day_diff": 1.0,
+  "late_risk_equals_real_gt_sched": 0.9754984239886106,
+  "scheduled_per_mode": {
+    "First Class": 1,
+    "Same Day": 0,
+    "Second Class": 2,
+    "Standard Class": 4
+  },
+  "scheduled_deterministic": true,
+  "n_order_level": 65752,
+  "target_dist_items": {
+    "0": 5080,
+    "1": 4657,
+    "2": 56618,
+    "3": 28765,
+    "4": 28513,
+    "5": 28163,
+    "6": 28723
+  },
+  "target_dist_orders": {
+    "0": 1844,
+    "1": 1727,
+    "2": 20554,
+    "3": 10408,
+    "4": 10423,
+    "5": 10336,
+    "6": 10460
+  },
+  "target_mean_std": [
+    3.500897311108407,
+    1.6242708047594394
+  ],
+  "mode_dist_orders": {
+    "Standard Class": 39324,
+    "Second Class": 12778,
+    "First Class": 10079,
+    "Same Day": 3571
+  },
+  "target_per_mode": [
+    {
+      "mode": "First Class",
+      "count": 10079,
+      "mean": 2.0,
+      "std": 0.0,
+      "min": 2,
+      "max": 2
+    },
+    {
+      "mode": "Same Day",
+      "count": 3571,
+      "mean": 0.484,
+      "std": 0.5,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "mode": "Second Class",
+      "count": 12778,
+      "mean": 4.002,
+      "std": 1.415,
+      "min": 2,
+      "max": 6
+    },
+    {
+      "mode": "Standard Class",
+      "count": 39324,
+      "mean": 3.997,
+      "std": 1.416,
+      "min": 2,
+      "max": 6
+    }
+  ],
+  "target_values_per_mode": {
+    "First Class": [
+      2
+    ],
+    "Same Day": [
+      0,
+      1
+    ],
+    "Second Class": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "Standard Class": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "target_dist_per_mode": {
+    "First Class": {
+      "2": 10079
+    },
+    "Same Day": {
+      "0": 1844,
+      "1": 1727
+    },
+    "Second Class": {
+      "2": 2565,
+      "3": 2531,
+      "4": 2565,
+      "5": 2553,
+      "6": 2564
+    },
+    "Standard Class": {
+      "2": 7910,
+      "3": 7877,
+      "4": 7858,
+      "5": 7783,
+      "6": 7896
+    }
+  },
+  "eta2_mode_all_orders": [
+    0.3925368712700661,
+    0.3925091534780999
+  ],
+  "same_day_rule": {
+    "hour<12 -> target": {
+      "0": 1844
+    },
+    "hour>=12 -> target": {
+      "1": 1727
+    }
+  },
+  "n_std_second_orders": 52102,
+  "std_second_target_dist": {
+    "2": 10475,
+    "3": 10408,
+    "4": 10423,
+    "5": 10336,
+    "6": 10460
+  },
+  "std_second_mean_std": [
+    3.9980423016390927,
+    1.4161245465713241
+  ],
+  "std_second_uniform_ref": {
+    "mean": 4.0,
+    "std": 1.4142135623730951,
+    "mae_median_pred": 1.2
+  },
+  "std_second_mae_if_predict_median": 1.2017580899005795,
+  "eta2_mode_within_std_second": [
+    2.010983160818426e-06,
+    -1.718283620610883e-05
+  ],
+  "signal_std_second": [
+    {
+      "feature": "cust_state",
+      "n_levels": 46,
+      "eta2": 0.001123,
+      "eta2_adj": 0.00026,
+      "mutual_info": 0.0
+    },
+    {
+      "feature": "noise_cat",
+      "n_levels": 20,
+      "eta2": 0.000516,
+      "eta2_adj": 0.000151,
+      "mutual_info": 0.006197
+    },
+    {
+      "feature": "total_qty",
+      "n_levels": 24,
+      "eta2": 0.000523,
+      "eta2_adj": 8.2e-05,
+      "mutual_info": 0.003777
+    },
+    {
+      "feature": "segment",
+      "n_levels": 3,
+      "eta2": 7.4e-05,
+      "eta2_adj": 3.5e-05,
+      "mutual_info": 0.0
+    },
+    {
+      "feature": "total_value (20 bin)",
+      "n_levels": 20,
+      "eta2": 0.00036,
+      "eta2_adj": -5e-06,
+      "mutual_info": 0.001241
+    },
+    {
+      "feature": "type",
+      "n_levels": 4,
+      "eta2": 4.6e-05,
+      "eta2_adj": -1.2e-05,
+      "mutual_info": 0.003259
+    },
+    {
+      "feature": "mode",
+      "n_levels": 2,
+      "eta2": 2e-06,
+      "eta2_adj": -1.7e-05,
+      "mutual_info": 0.004413
+    },
+    {
+      "feature": "total_items",
+      "n_levels": 5,
+      "eta2": 5.9e-05,
+      "eta2_adj": -1.8e-05,
+      "mutual_info": 0.003582
+    },
+    {
+      "feature": "year",
+      "n_levels": 4,
+      "eta2": 1.8e-05,
+      "eta2_adj": -3.9e-05,
+      "mutual_info": 0.004292
+    },
+    {
+      "feature": "n_cat",
+      "n_levels": 5,
+      "eta2": 3.3e-05,
+      "eta2_adj": -4.4e-05,
+      "mutual_info": 0.001265
+    },
+    {
+      "feature": "department",
+      "n_levels": 11,
+      "eta2": 0.000135,
+      "eta2_adj": -5.6e-05,
+      "mutual_info": 0.000291
+    },
+    {
+      "feature": "market",
+      "n_levels": 5,
+      "eta2": 1.5e-05,
+      "eta2_adj": -6.2e-05,
+      "mutual_info": 0.00183
+    },
+    {
+      "feature": "country",
+      "n_levels": 162,
+      "eta2": 0.003023,
+      "eta2_adj": -6.8e-05,
+      "mutual_info": 0.0
+    },
+    {
+      "feature": "dow",
+      "n_levels": 7,
+      "eta2": 4.5e-05,
+      "eta2_adj": -7e-05,
+      "mutual_info": 0.0
+    },
+    {
+      "feature": "region",
+      "n_levels": 23,
+      "eta2": 0.000327,
+      "eta2_adj": -9.6e-05,
+      "mutual_info": 0.0
+    },
+    {
+      "feature": "month",
+      "n_levels": 12,
+      "eta2": 6.1e-05,
+      "eta2_adj": -0.00015,
+      "mutual_info": 0.005199
+    },
+    {
+      "feature": "category",
+      "n_levels": 50,
+      "eta2": 0.000679,
+      "eta2_adj": -0.000262,
+      "mutual_info": 0.0
+    },
+    {
+      "feature": "hour",
+      "n_levels": 24,
+      "eta2": 0.000168,
+      "eta2_adj": -0.000273,
+      "mutual_info": 0.001503
+    }
+  ],
+  "preview_baseline": {
+    "train_orders": 41763,
+    "test_orders": 23989,
+    "cutoff": "2017-01-01",
+    "mae_median_per_mode": 0.9802409437658927,
+    "mae_mean_per_mode": 0.9789760065830075,
+    "mae_global_median": 1.3970569844512069,
+    "mae_scheduled_as_pred": 1.2879236316645128,
+    "mae_per_mode": {
+      "First Class": 0.0,
+      "Same Day": 0.5276,
+      "Second Class": 1.2023,
+      "Standard Class": 1.1997
+    }
+  },
+  "monthly_orders": {
+    "2015-01": 1787,
+    "2015-02": 1585,
+    "2015-03": 1781,
+    "2015-04": 1710,
+    "2015-05": 1776,
+    "2015-06": 1725,
+    "2015-07": 1763,
+    "2015-08": 1762,
+    "2015-09": 1706,
+    "2015-10": 1775,
+    "2015-11": 1729,
+    "2015-12": 1805,
+    "2016-01": 1772,
+    "2016-02": 1650,
+    "2016-03": 1764,
+    "2016-04": 1706,
+    "2016-05": 1763,
+    "2016-06": 1690,
+    "2016-07": 1758,
+    "2016-08": 1766,
+    "2016-09": 1730,
+    "2016-10": 1776,
+    "2016-11": 1721,
+    "2016-12": 1763,
+    "2017-01": 1745,
+    "2017-02": 1614,
+    "2017-03": 1782,
+    "2017-04": 1739,
+    "2017-05": 1763,
+    "2017-06": 1676,
+    "2017-07": 1776,
+    "2017-08": 1768,
+    "2017-09": 1723,
+    "2017-10": 2101,
+    "2017-11": 2055,
+    "2017-12": 2124,
+    "2018-01": 2123
+  },
+  "monthly_min_max": [
+    "2015-02",
+    1585,
+    "2017-12",
+    2124
+  ],
+  "duplicate_column_pairs": [
+    [
+      "Benefit per order",
+      "Order Profit Per Order"
+    ],
+    [
+      "Sales per customer",
+      "Order Item Total"
+    ],
+    [
+      "Category Id",
+      "Product Category Id"
+    ],
+    [
+      "Customer Email",
+      "Customer Password"
+    ],
+    [
+      "Customer Id",
+      "Order Customer Id"
+    ],
+    [
+      "Order Item Cardprod Id",
+      "Product Card Id"
+    ],
+    [
+      "Order Item Product Price",
+      "Product Price"
+    ]
+  ],
+  "column_decisions": {
+    "DIBUANG": 36,
+    "DIPAKAI (kandidat)": 7,
+    "DIPAKAI (agregat)": 4,
+    "TARGET": 1,
+    "DIBUANG dari fitur": 1,
+    "DIPAKAI (berisiko)": 1,
+    "DIPAKAI (turunan)": 1,
+    "KUNCI": 1,
+    "DIPAKAI": 1
+  }
+}

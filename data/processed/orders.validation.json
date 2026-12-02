@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "output": "data/processed/orders.parquet",
+  "n_raw_rows": 180519,
+  "n_orders": 65752,
+  "date_min": "2015-01-01 00:00:00",
+  "date_max": "2018-01-31 23:38:00",
+  "results": [
+    {
+      "stage": "raw",
+      "passed": true,
+      "n_rows": 180519,
+      "n_errors": 0,
+      "errors": []
+    },
+    {
+      "stage": "processed",
+      "passed": true,
+      "n_rows": 65752,
+      "n_errors": 0,
+      "errors": []
+    }
+  ]
+}

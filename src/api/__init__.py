@@ -1,0 +1,1 @@
+"""Package FastAPI inference service."""

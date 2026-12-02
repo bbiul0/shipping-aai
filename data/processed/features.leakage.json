@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "cutoff": "2015-06-01",
+      "n_past_orders": 8639,
+      "identical_when_future_removed": true,
+      "identical_when_future_target_shuffled": true
+    },
+    {
+      "cutoff": "2016-03-15",
+      "n_past_orders": 25113,
+      "identical_when_future_removed": true,
+      "identical_when_future_target_shuffled": true
+    },
+    {
+      "cutoff": "2017-01-01",
+      "n_past_orders": 41763,
+      "identical_when_future_removed": true,
+      "identical_when_future_target_shuffled": true
+    },
+    {
+      "cutoff": "2017-10-01",
+      "n_past_orders": 57349,
+      "identical_when_future_removed": true,
+      "identical_when_future_target_shuffled": true
+    }
+  ],
+  "point_in_time": {
+    "n_checked": 400,
+    "max_abs_error_vs_reference": 0.0,
+    "passed": true,
+    "naive_shift_uses_unknown_labels_in_pct_of_orders": 97.2
+  }
+}
