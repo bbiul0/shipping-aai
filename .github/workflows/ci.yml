@@ -1,0 +1,75 @@
+name: MLOps CI/CD
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+
+permissions:
+  id-token: write   # Dibutuhkan untuk OIDC AWS (tanpa access key statis)
+  contents: read
+
+jobs:
+  ci-validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Lint error kritis dengan ruff
+        run: ruff check --select E9,F63,F7,F82 src tests scripts infra
+
+      - name: Validasi JSON Step Functions & IAM Policy
+        run: |
+          python -c "import json; json.load(open('infra/step_functions_pipeline.asl.json'))"
+          python -c "import json; json.load(open('infra/iam_least_privilege_policy.json'))"
+
+      - name: Jalankan semua unit test (ETL, Features, MLOps)
+        run: pytest -v tests/
+
+  cd-aws-pipeline:
+    needs: ci-validate-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_AWS_CD == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Autentikasi AWS via OIDC (tanpa secret key permanen)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_OIDC_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+      - name: Login ke Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build & Push Docker Image ke ECR
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPO: dataco-shipping-eta
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_REPO:$IMAGE_TAG -t $ECR_REGISTRY/$ECR_REPO:latest .
+          docker push $ECR_REGISTRY/$ECR_REPO:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$ECR_REPO:latest
+
+      - name: Trigger Step Functions Retraining (opsional)
+        if: vars.AUTO_TRIGGER_SFN == 'true'
+        run: |
+          aws stepfunctions start-execution \
+            --state-machine-arn "${{ secrets.STEP_FUNCTIONS_ARN }}" \
+            --input "{\"triggered_by\":\"github-actions\",\"commit\":\"${{ github.sha }}\"}"

@@ -1,0 +1,33 @@
+# Data mentah & karantina (jangan commit CSV besar atau batch gagal)
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+data/quarantine/*
+!data/quarantine/.gitkeep
+*.csv
+!reports/eda/*.csv
+
+# Python & test cache
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Secrets & kredensial AWS (JANGAN pernah di-commit!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+
+# Artefak lokal sementara
+mlruns/
+mlartifacts/
+/models/
+*.joblib
+*.pkl

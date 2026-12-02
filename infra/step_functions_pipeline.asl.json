@@ -1,0 +1,274 @@
+{
+  "Comment": "Kerangka Pipeline MLOps DataCo: ETL+Pandera -> Feature Engineering -> SageMaker Training -> Champion/Challenger Gate -> SNS",
+  "StartAt": "ValidateAndETL",
+  "States": {
+    "ValidateAndETL": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sagemaker:createProcessingJob.sync",
+      "Parameters": {
+        "ProcessingJobName.$": "States.Format('dataco-etl-{}', $$.Execution.Name)",
+        "RoleArn.$": "$.sagemaker_role_arn",
+        "AppSpecification": {
+          "ImageUri.$": "$.processing_image_uri",
+          "ContainerEntrypoint": [
+            "python",
+            "-m",
+            "src.data.etl",
+            "--input",
+            "/opt/ml/processing/input/raw.csv",
+            "--processed",
+            "/opt/ml/processing/output/processed",
+            "--quarantine",
+            "/opt/ml/processing/output/quarantine"
+          ]
+        },
+        "ProcessingResources": {
+          "ClusterConfig": {
+            "InstanceCount": 1,
+            "InstanceType": "ml.t3.medium",
+            "VolumeSizeInGB": 10
+          }
+        },
+        "ProcessingInputs": [
+          {
+            "InputName": "raw-data",
+            "S3Input": {
+              "S3Uri.$": "$.raw_s3_uri",
+              "LocalPath": "/opt/ml/processing/input",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File"
+            }
+          }
+        ],
+        "ProcessingOutputConfig": {
+          "Outputs": [
+            {
+              "OutputName": "processed",
+              "S3Output": {
+                "S3Uri.$": "$.processed_s3_uri",
+                "LocalPath": "/opt/ml/processing/output/processed",
+                "S3UploadMode": "EndOfJob"
+              }
+            },
+            {
+              "OutputName": "quarantine",
+              "S3Output": {
+                "S3Uri.$": "$.quarantine_s3_uri",
+                "LocalPath": "/opt/ml/processing/output/quarantine",
+                "S3UploadMode": "EndOfJob"
+              }
+            }
+          ]
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 600
+        }
+      },
+      "ResultPath": "$.etl_result",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "NotifyQuarantineSNS"
+        }
+      ],
+      "Next": "FeatureEngineering"
+    },
+    "NotifyQuarantineSNS": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn.$": "$.sns_topic_arn",
+        "Subject": "[DataCo MLOps] Batch Ditolak / Masuk Karantina",
+        "Message.$": "States.Format('ETL & validasi Pandera gagal. Batch dipindah ke S3 quarantine/. Detail: {}', $.error)"
+      },
+      "Next": "PipelineQuarantinedEnd"
+    },
+    "PipelineQuarantinedEnd": {
+      "Type": "Succeed",
+      "Comment": "Berhenti aman setelah batch dikarantina dan Champion lama tetap dipertahankan."
+    },
+    "FeatureEngineering": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sagemaker:createProcessingJob.sync",
+      "Parameters": {
+        "ProcessingJobName.$": "States.Format('dataco-feat-{}', $$.Execution.Name)",
+        "RoleArn.$": "$.sagemaker_role_arn",
+        "AppSpecification": {
+          "ImageUri.$": "$.processing_image_uri",
+          "ContainerEntrypoint": [
+            "python",
+            "-m",
+            "src.features.build_features",
+            "--input",
+            "/opt/ml/processing/input/orders.parquet",
+            "--output",
+            "/opt/ml/processing/output/features.parquet",
+            "--leakage-check"
+          ]
+        },
+        "ProcessingResources": {
+          "ClusterConfig": {
+            "InstanceCount": 1,
+            "InstanceType": "ml.t3.medium",
+            "VolumeSizeInGB": 10
+          }
+        },
+        "ProcessingInputs": [
+          {
+            "InputName": "orders-parquet",
+            "S3Input": {
+              "S3Uri.$": "$.processed_s3_uri",
+              "LocalPath": "/opt/ml/processing/input",
+              "S3DataType": "S3Prefix",
+              "S3InputMode": "File"
+            }
+          }
+        ],
+        "ProcessingOutputConfig": {
+          "Outputs": [
+            {
+              "OutputName": "features",
+              "S3Output": {
+                "S3Uri.$": "$.processed_s3_uri",
+                "LocalPath": "/opt/ml/processing/output",
+                "S3UploadMode": "EndOfJob"
+              }
+            }
+          ]
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 600
+        }
+      },
+      "ResultPath": "$.feature_result",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "FallbackKeepChampionSNS"
+        }
+      ],
+      "Next": "TrainChallengerSageMaker"
+    },
+    "TrainChallengerSageMaker": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sagemaker:createTrainingJob.sync",
+      "Parameters": {
+        "TrainingJobName.$": "States.Format('dataco-train-{}', $$.Execution.Name)",
+        "RoleArn.$": "$.sagemaker_role_arn",
+        "AlgorithmSpecification": {
+          "TrainingImage.$": "$.training_image_uri",
+          "TrainingInputMode": "File"
+        },
+        "HyperParameters": {
+          "min_mae_improvement.$": "$.min_mae_improvement"
+        },
+        "InputDataConfig": [
+          {
+            "ChannelName": "train",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri.$": "$.processed_s3_uri",
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            }
+          }
+        ],
+        "OutputDataConfig": {
+          "S3OutputPath.$": "$.models_s3_uri"
+        },
+        "ResourceConfig": {
+          "InstanceCount": 1,
+          "InstanceType": "ml.m5.large",
+          "VolumeSizeInGB": 10
+        },
+        "EnableManagedSpotTraining": true,
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 600,
+          "MaxWaitTimeInSeconds": 900
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "SageMaker.AmazonSageMakerException",
+            "States.TaskFailed"
+          ],
+          "IntervalSeconds": 30,
+          "MaxAttempts": 2,
+          "BackoffRate": 2.0
+        }
+      ],
+      "ResultPath": "$.training_result",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "ResultPath": "$.error",
+          "Next": "FallbackKeepChampionSNS"
+        }
+      ],
+      "Next": "EvaluatePromotionGate"
+    },
+    "EvaluatePromotionGate": {
+      "Type": "Choice",
+      "Comment": "Promosikan Challenger hanya jika lebih baik dari Champion (dilanjutkan di T4/T5).",
+      "Choices": [
+        {
+          "Variable": "$.promote_challenger",
+          "BooleanEquals": true,
+          "Next": "RegisterChampionModel"
+        }
+      ],
+      "Default": "KeepExistingChampion"
+    },
+    "RegisterChampionModel": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:sagemaker:createModelPackage",
+      "Parameters": {
+        "ModelPackageGroupName.$": "$.model_package_group",
+        "ModelPackageDescription": "Challenger lolos gate MAE dan dipromosikan ke Champion",
+        "ModelApprovalStatus": "Approved",
+        "InferenceSpecification": {
+          "Containers": [
+            {
+              "Image.$": "$.training_image_uri",
+              "ModelDataUrl.$": "$.training_result.ModelArtifacts.S3ModelArtifacts"
+            }
+          ],
+          "SupportedContentTypes": ["application/json"],
+          "SupportedResponseMIMETypes": ["application/json"]
+        }
+      },
+      "Next": "NotifySuccessSNS"
+    },
+    "KeepExistingChampion": {
+      "Type": "Pass",
+      "Result": {
+        "decision": "Challenger tidak mengalahkan Champion dengan selisih minimum; Champion lama dipertahankan."
+      },
+      "Next": "NotifySuccessSNS"
+    },
+    "NotifySuccessSNS": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn.$": "$.sns_topic_arn",
+        "Subject": "[DataCo MLOps] Pipeline Selesai",
+        "Message": "Pipeline training & evaluasi Champion/Challenger selesai dijalankan."
+      },
+      "End": true
+    },
+    "FallbackKeepChampionSNS": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn.$": "$.sns_topic_arn",
+        "Subject": "[DataCo MLOps] Training Gagal -> Fallback Champion",
+        "Message.$": "States.Format('Training gagal setelah retry. Champion lama tetap aktif melayani prediksi. Error: {}', $.error)"
+      },
+      "End": true
+    }
+  }
+}
